@@ -1,0 +1,98 @@
+/* ============================================================
+   JSX-Ray — animations.css
+   GSAP animations will go here
+   ============================================================ */
+
+
+/* ── Particle float animations (3 variants for variety) ──── */
+
+@keyframes particle-drift-a {
+  0%   { transform: translate(0, 0)   scale(1);   opacity: 0; }
+  15%  { opacity: 0.2; }
+  50%  { transform: translate(20px, -40px) scale(1.2); opacity: 0.15; }
+  85%  { opacity: 0.2; }
+  100% { transform: translate(-10px, -80px) scale(0.8); opacity: 0; }
+}
+
+@keyframes particle-drift-b {
+  0%   { transform: translate(0, 0)    scale(1);   opacity: 0; }
+  20%  { opacity: 0.18; }
+  50%  { transform: translate(-25px, -35px) scale(1.1); opacity: 0.12; }
+  80%  { opacity: 0.18; }
+  100% { transform: translate(15px, -70px) scale(0.9); opacity: 0; }
+}
+
+@keyframes particle-drift-c {
+  0%   { transform: translate(0, 0)  scale(1);   opacity: 0; }
+  25%  { opacity: 0.22; }
+  50%  { transform: translate(30px, -25px) scale(0.9); opacity: 0.14; }
+  75%  { opacity: 0.22; }
+  100% { transform: translate(-5px, -60px) scale(1.1); opacity: 0; }
+}
+
+
+/* ── Code card gentle float ─────────────────────────────── */
+
+@keyframes card-float {
+  0%   { transform: translateY(0px)   rotate(0deg); }
+  25%  { transform: translateY(-8px)  rotate(0.3deg); }
+  50%  { transform: translateY(-14px) rotate(0deg); }
+  75%  { transform: translateY(-8px)  rotate(-0.3deg); }
+  100% { transform: translateY(0px)   rotate(0deg); }
+}
+
+
+/* ── Scroll arrow bounce ────────────────────────────────── */
+
+@keyframes bounce-arrow {
+  0%, 100% { transform: translateY(0);    opacity: 0.5; }
+  40%       { transform: translateY(6px);  opacity: 1;   }
+  60%       { transform: translateY(10px); opacity: 1;   }
+}
+
+
+/* ── Subtle badge pulse ─────────────────────────────────── */
+
+@keyframes badge-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0); }
+  50%       { box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.1); }
+}
+
+.hero-badge {
+  animation: badge-pulse 3s ease-in-out infinite;
+}
+
+
+/* ── Glow headline shimmer ──────────────────────────────── */
+
+@keyframes headline-shimmer {
+  0%, 100% {
+    text-shadow:
+      0 0 30px rgba(0, 212, 255, 0.5),
+      0 0 60px rgba(0, 212, 255, 0.2),
+      0 0 100px rgba(0, 212, 255, 0.1);
+  }
+  50% {
+    text-shadow:
+      0 0 40px rgba(0, 212, 255, 0.7),
+      0 0 80px rgba(0, 212, 255, 0.3),
+      0 0 120px rgba(0, 212, 255, 0.15);
+  }
+}
+
+.hero-headline__line2 {
+  animation: headline-shimmer 3s ease-in-out infinite;
+}
+
+
+/* ── Reduce motion: respect user preference ─────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .code-card,
+  .hero-badge,
+  .hero-headline__line2,
+  .scroll-arrow,
+  .particle {
+    animation: none !important;
+  }
+}

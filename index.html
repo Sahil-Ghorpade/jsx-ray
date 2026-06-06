@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Learn JavaScript by watching it think. Interactive visualizer for Call Stack, Memory, and Type Coercion. Built by Sahil Ghorpade." />
+  <meta property="og:title" content="JSX-Ray — See Inside JavaScript" />
+  <meta property="og:description" content="Type code. Watch JavaScript think." />
+  <meta name="theme-color" content="#0D1117" />
+  <title>JSX-Ray — See Inside JavaScript</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+
+  <!-- Google Fonts: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+
+  <!-- ── Scroll Progress Bar ── -->
+  <div class="scroll-progress" id="scroll-progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Reading progress"></div>
+
+  <!-- ── Back To Top ── -->
+  <button class="back-to-top" id="back-to-top" aria-label="Back to top">↑</button>
+
+  <!-- ── Chapter Progress Indicator ── -->
+  <div class="chapter-progress" id="chapter-progress" aria-live="polite" aria-label="Current chapter">Chapter 1 of 4</div>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+
+      <!-- Logo -->
+      <a href="#hero" class="nav-logo" id="nav-logo" aria-label="JSX-Ray home"
+         style="color:#00D4FF;display:flex;align-items:center;gap:6px;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;text-shadow:0 0 20px rgba(0,212,255,0.7);opacity:1;visibility:visible;position:relative;z-index:9999;">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">JSX-Ray</span>
+      </a>
+
+      <!-- Hamburger (mobile) -->
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+      </button>
+
+      <!-- Nav Links -->
+      <ul class="nav-links" id="nav-links" role="list">
+        <li><a href="#history"   class="nav-link" id="link-history"   data-section="history">History</a></li>
+        <li><a href="#engine"    class="nav-link" id="link-engine"    data-section="engine">Engine</a></li>
+        <li><a href="#datatypes" class="nav-link" id="link-datatypes" data-section="datatypes">Data Types</a></li>
+        <li><a href="#operators" class="nav-link" id="link-operators" data-section="operators">Operators</a></li>
+        <li><a href="#lab"       class="nav-link nav-link--cta" id="link-lab" data-section="lab">The Lab</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main id="main-content">
+
+    <!-- Hero Section -->
+    <section id="hero" class="section section--hero" aria-label="Hero introduction">
+
+      <!-- Floating particles container (filled via JS) -->
+      <div class="hero-particles" id="hero-particles" aria-hidden="true"></div>
+
+      <div class="hero-container">
+        <div class="hero-grid">
+
+          <!-- ── LEFT COLUMN ── -->
+          <div class="hero-left" id="hero-left">
+
+
+            <!-- Main Headline -->
+            <h1 class="hero-headline" id="hero-headline">
+              <span class="hero-headline__line1">See Inside</span>
+              <span class="hero-headline__line2">JavaScript</span>
+            </h1>
+
+            <!-- Subheadline -->
+            <p class="hero-sub" id="hero-sub">
+              Type code. Watch it think.<br />
+              Understand JavaScript from the inside out.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="hero-ctas" id="hero-ctas">
+              <a href="#history" class="btn btn--primary" id="btn-start">
+                Start Learning <span class="btn-arrow">→</span>
+              </a>
+              <a href="#lab" class="btn btn--outline-green" id="btn-lab">
+                Open The Lab →
+              </a>
+            </div>
+
+            <!-- Stats row -->
+            <div class="hero-stats" id="hero-stats">
+              <span class="hero-stat-text">Live Visualizer</span>
+              <span class="stat-sep" aria-hidden="true">·</span>
+              <span class="hero-stat-text">Open Source</span>
+              <span class="stat-sep" aria-hidden="true">·</span>
+              <span class="hero-stat-text">Beginner Friendly</span>
+            </div>
+
+          </div><!-- /hero-left -->
+
+          <!-- ── RIGHT COLUMN ── -->
+          <div class="hero-right" id="hero-right">
+            <div class="code-card" id="code-card">
+
+              <!-- Editor Title Bar -->
+              <div class="code-card__bar">
+                <div class="code-card__dots">
+                  <span class="dot dot--red"   aria-hidden="true"></span>
+                  <span class="dot dot--yellow" aria-hidden="true"></span>
+                  <span class="dot dot--green"  aria-hidden="true"></span>
+                </div>
+                <span class="code-card__filename">
+                  
+                  script.js
+                </span>
+                <span class="code-card__lang">JavaScript</span>
+              </div>
+
+              <!-- Line numbers + Code body -->
+              <div class="code-card__body">
+                <div class="code-linenos" aria-hidden="true">
+                  <span>1</span><span>2</span><span>3</span>
+                  <span>4</span><span>5</span><span>6</span>
+                </div>
+                <pre class="code-pre"><code class="code-snippet"><span class="c-kw">let</span> name <span class="c-op">=</span> <span class="c-str">"JavaScript"</span>;
+<span class="c-kw">let</span> age <span class="c-op">=</span> <span class="c-num">2026</span> <span class="c-op">-</span> <span class="c-num">1995</span>;
+<span class="c-kw">let</span> isAwesome <span class="c-op">=</span> <span class="c-kw">true</span>;
+
+console<span class="c-op">.</span><span class="c-fn">log</span>(name <span class="c-op">+</span> <span class="c-str">" is "</span> <span class="c-op">+</span> age <span class="c-op">+</span> <span class="c-str">" years old!"</span>);
+<span class="c-cmt">// Output: JavaScript is 31 years old!</span></code></pre>
+              </div>
+
+              <!-- Output strip -->
+              <div class="code-card__output">
+                <span class="output-label">▶ Output</span>
+                <span class="output-text">JavaScript is 31 years old!</span>
+              </div>
+
+            </div><!-- /code-card -->
+          </div><!-- /hero-right -->
+
+        </div><!-- /hero-grid -->
+
+        <!-- Scroll indicator -->
+        <div class="scroll-indicator" id="scroll-indicator" aria-hidden="true">
+          <span class="scroll-text">Scroll to explore</span>
+          <span class="scroll-arrow">↓</span>
+        </div>
+
+      </div><!-- /hero-container -->
+    </section>
+
+    <!-- History Section -->
+    <section id="history" class="section" aria-labelledby="history-title">
+      <div class="container">
+
+        <!-- ── Section Header ── -->
+        <div class="section-header" id="history-header">
+          <span class="chapter-label">Chapter 01</span>
+          <h2 class="section-title" id="history-title">The Birth of JavaScript</h2>
+          <p class="section-subtitle">How a language built in 10 days<br>conquered the entire web</p>
+          <div class="section-divider" role="separator" aria-hidden="true"></div>
+        </div>
+
+        <!-- ── Vertical Timeline ── -->
+        <div class="timeline" id="history-timeline">
+          <div class="timeline-track" id="timeline-track" aria-hidden="true"></div>
+
+          <!-- Event 1 — 1995 ─── -->
+          <div class="tl-item tl-item--left" id="tl-event-1">
+            <div class="tl-dot" style="--dot-color:#00D4FF;--dot-glow:rgba(0,212,255,0.5)" aria-hidden="true"></div>
+            <div class="card-flip-container" tabindex="0" role="button" aria-label="Click to flip card">
+              <div class="card-inner">
+                <div class="card-front tl-card" style="--accent:#00D4FF;--accent-glow:rgba(0,212,255,0.15)">
+                  <span class="tl-card__year">1995</span>
+                  <h3 class="tl-card__title">JavaScript is Born</h3>
+                  <p class="tl-card__desc">Brendan Eich created JavaScript in just 10 days at Netscape. Originally named Mocha, then LiveScript, it was renamed JavaScript to ride Java's popularity hype.</p>
+                  <span class="tl-card__badge" style="color:#00D4FF;border-color:rgba(0,212,255,0.35);background:rgba(0,212,255,0.06)">Built in only 10 days!</span>
+                  <span class="flip-hint">Click to reveal more</span>
+                </div>
+                <div class="card-back" style="--accent:#00D4FF">
+                  <h3 class="card-back__title">Why 10 Days?</h3>
+                  <p class="card-back__body">Netscape CEO Marc Andreessen wanted a scripting language to compete with Microsoft. Brendan Eich was given just 10 days before the Navigator 2.0 beta deadline. The rushed timeline explains many of JavaScript's quirks — like <code>typeof null === 'object'</code>.</p>
+                  <p class="card-back__fact">&ldquo;Eich later called the rushed creation a necessary evil that became the world's most used language.&rdquo;</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event 2 — 1996 ─── -->
+          <div class="tl-item tl-item--right" id="tl-event-2">
+            <div class="tl-dot" style="--dot-color:#FF6B6B;--dot-glow:rgba(255,107,107,0.5)" aria-hidden="true"></div>
+            <div class="card-flip-container" tabindex="0" role="button" aria-label="Click to flip card">
+              <div class="card-inner">
+                <div class="card-front tl-card" style="--accent:#FF6B6B;--accent-glow:rgba(255,107,107,0.15)">
+                  <span class="tl-card__year">1996</span>
+                  <h3 class="tl-card__title">The Browser Wars Begin</h3>
+                  <p class="tl-card__desc">Microsoft launched JScript for Internet Explorer, a reverse-engineered copy of JavaScript. The browser wars began — developers had to write code twice to support both browsers.</p>
+                  <span class="flip-hint">Click to reveal more</span>
+                </div>
+                <div class="card-back" style="--accent:#FF6B6B">
+                  <h3 class="card-back__title">The Chaos It Caused</h3>
+                  <p class="card-back__body">Developers had to write <code>if(navigator.appName)</code> checks everywhere. Pages had 'Best viewed in Netscape' or 'Best viewed in IE' banners. This fragmentation directly led to jQuery being created in 2006 — to smooth over browser differences.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event 3 — 1997 ─── -->
+          <div class="tl-item tl-item--left" id="tl-event-3">
+            <div class="tl-dot" style="--dot-color:#FFB86C;--dot-glow:rgba(255,184,108,0.5)" aria-hidden="true"></div>
+            <div class="card-flip-container" tabindex="0" role="button" aria-label="Click to flip card">
+              <div class="card-inner">
+                <div class="card-front tl-card" style="--accent:#FFB86C;--accent-glow:rgba(255,184,108,0.15)">
+                  <span class="tl-card__year">1997</span>
+                  <h3 class="tl-card__title">ECMAScript Standard Born</h3>
+                  <p class="tl-card__desc">To end the chaos, JavaScript was submitted to ECMA International for standardization. ECMAScript 1 was born — the official specification that all browsers must follow.</p>
+                  <span class="flip-hint">Click to reveal more</span>
+                </div>
+                <div class="card-back" style="--accent:#FFB86C">
+                  <h3 class="card-back__title">Why 'ECMAScript'?</h3>
+                  <p class="card-back__body">The name 'JavaScript' was trademarked by Sun Microsystems (now Oracle). So the official standard had to use a different name: ECMAScript, named after ECMA International. This is why you see 'ES6' or 'ES2015' — these refer to ECMAScript versions.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event 4 — 2009 ─── -->
+          <div class="tl-item tl-item--right" id="tl-event-4">
+            <div class="tl-dot" style="--dot-color:#39FF14;--dot-glow:rgba(57,255,20,0.5)" aria-hidden="true"></div>
+            <div class="card-flip-container" tabindex="0" role="button" aria-label="Click to flip card">
+              <div class="card-inner">
+                <div class="card-front tl-card" style="--accent:#39FF14;--accent-glow:rgba(57,255,20,0.15)">
+                  <span class="tl-card__year">2009</span>
+                  <h3 class="tl-card__title">Node.js: JS Escapes the Browser</h3>
+                  <p class="tl-card__desc">Ryan Dahl released Node.js, allowing JavaScript to run on servers. For the first time, one language could power both frontend AND backend. JavaScript became unstoppable.</p>
+                  <span class="flip-hint">Click to reveal more</span>
+                </div>
+                <div class="card-back" style="--accent:#39FF14">
+                  <h3 class="card-back__title">Ryan Dahl's Frustration</h3>
+                  <p class="card-back__body">Ryan Dahl was frustrated that Apache web servers blocked while waiting for file operations. He built Node.js around V8 and an event loop to handle thousands of connections without blocking. His original demo: a simple IRC chat server in 400 lines.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event 5 — 2015 ─── -->
+          <div class="tl-item tl-item--left" id="tl-event-5">
+            <div class="tl-dot" style="--dot-color:#BD93F9;--dot-glow:rgba(189,147,249,0.5)" aria-hidden="true"></div>
+            <div class="card-flip-container" tabindex="0" role="button" aria-label="Click to flip card">
+              <div class="card-inner">
+                <div class="card-front tl-card" style="--accent:#BD93F9;--accent-glow:rgba(189,147,249,0.15)">
+                  <span class="tl-card__year">2015</span>
+                  <h3 class="tl-card__title">ES6 — The Great Leap Forward</h3>
+                  <p class="tl-card__desc">ECMAScript 2015 (ES6) brought arrow functions, classes, let/const, promises, template literals, and modules. JavaScript grew from a toy language to a serious programming language.</p>
+                  <span class="flip-hint">Click to reveal more</span>
+                </div>
+                <div class="card-back" style="--accent:#BD93F9">
+                  <h3 class="card-back__title">What Actually Changed</h3>
+                  <p class="card-back__body">ES6 added: arrow functions <code>=&gt;</code>, classes <code>class</code>, template literals <code>`${}`</code>, destructuring <code>{a, b} = obj</code>, spread operator <code>...arr</code>, Promises for async code, and modules <code>import/export</code>. These made JS feel like a modern language for the first time.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event 6 — 2026 ─── -->
+          <div class="tl-item tl-item--right" id="tl-event-6">
+            <div class="tl-dot" style="--dot-color:#00D4FF;--dot-glow:rgba(0,212,255,0.5)" aria-hidden="true"></div>
+            <div class="card-flip-container" tabindex="0" role="button" aria-label="Click to flip card">
+              <div class="card-inner">
+                <div class="card-front tl-card tl-card--current" style="--accent:#00D4FF;--accent-glow:rgba(0,212,255,0.15)">
+                  <span class="tl-card__year">2026</span>
+                  <h3 class="tl-card__title">JavaScript Rules the World</h3>
+                  <p class="tl-card__desc">JavaScript is now the most used programming language for 12 consecutive years. It powers websites, mobile apps, desktop apps, servers, AI tools, and even spacecraft software.</p>
+                  <span class="tl-card__badge" style="color:#00D4FF;border-color:rgba(0,212,255,0.35);background:rgba(0,212,255,0.06)">You Are Here</span>
+                  <span class="flip-hint">Click to reveal more</span>
+                </div>
+                <div class="card-back" style="--accent:#00D4FF">
+                  <h3 class="card-back__title">What's Next for JS</h3>
+                  <p class="card-back__body">JavaScript continues evolving with TC39 proposals. Recent additions include optional chaining <code>?.</code>, nullish coalescing <code>??</code>, and top-level await. WebAssembly is emerging alongside JS, not replacing it. AI is now being written in and for JavaScript.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /timeline -->
+
+        <!-- Brendan Eich Spotlight -->
+        <div class="eich-spotlight" id="eich-spotlight">
+          <div class="eich-left">
+            <div class="eich-avatar" aria-hidden="true">BE</div>
+            <div class="eich-bio">
+              <h3 class="eich-name">Brendan Eich</h3>
+              <p class="eich-role">Creator of JavaScript</p>
+            </div>
+          </div>
+          <div class="eich-right">
+            <div class="eich-terminal">
+              <div class="eich-terminal__bar">
+                <div class="eich-terminal__dots">
+                  <span class="dot dot--red" aria-hidden="true"></span>
+                  <span class="dot dot--yellow" aria-hidden="true"></span>
+                  <span class="dot dot--green" aria-hidden="true"></span>
+                </div>
+                <span class="eich-terminal__label">terminal</span>
+              </div>
+              <div class="eich-terminal__body">
+                <p class="eich-quote-line">
+                  <span class="eich-prompt">&rsaquo;</span>
+                  <span class="eich-quote-text">&ldquo;Always bet on JavaScript.&rdquo;</span>
+                </p>
+                <p class="eich-attribution">— Brendan Eich</p>
+              </div>
+            </div>
+            <div class="eich-stats">
+              <span class="eich-stat-pill">Created: 1995</span>
+              <span class="eich-stat-pill">Time Taken: 10 Days</span>
+              <span class="eich-stat-pill">Used By: 98% of websites</span>
+            </div>
+          </div>
+        </div><!-- /eich-spotlight -->
+
+        <!-- Next Chapter button -->
+        <div class="next-chapter-wrap">
+          <a href="#engine" class="next-chapter-btn next-chapter-btn--red" id="btn-next-engine">
+            Engine Room <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+      </div><!-- /container -->
+    </section>
+
+    <!-- Engine Section -->
+    <section id="engine" class="section" aria-labelledby="engine-title">
+      <div class="container">
+
+        <!-- ── Section Header ── -->
+        <div class="section-header" id="engine-header">
+          <span class="chapter-label" style="border-color:#FF6B6B;color:#FF6B6B;background:rgba(255,107,107,0.06)">Chapter 02</span>
+          <h2 class="section-title" id="engine-title">The Engine Room</h2>
+          <p class="section-subtitle">How JavaScript goes from code you type<br>to instructions your CPU understands</p>
+          <div class="section-divider" style="background:linear-gradient(to right,transparent,#FF6B6B,transparent)" role="separator" aria-hidden="true"></div>
+        </div>
+
+        <!-- ── Beginner Intro Card ── -->
+        <div class="engine-intro-card" id="engine-intro">
+          <h3 class="engine-intro__title">Before We Begin — What Even Is a JS Engine?</h3>
+          <div class="engine-intro__grid">
+            <div class="engine-intro__box">
+              <div class="engine-intro__icon engine-intro__icon--chrome">V8</div>
+              <h4 class="engine-intro__box-title">What is V8?</h4>
+              <p class="engine-intro__box-body">V8 is Google's JavaScript engine — the software that actually <strong>READS and RUNS</strong> your JavaScript code. It lives inside Chrome and Node.js. When you write JS, V8 is what understands it and makes things happen.</p>
+            </div>
+            <div class="engine-intro__box">
+              <div class="engine-intro__icon engine-intro__icon--node">N</div>
+              <h4 class="engine-intro__box-title">What is Node.js?</h4>
+              <p class="engine-intro__box-body">Node.js takes V8 (the same engine from Chrome) and runs it <strong>OUTSIDE the browser</strong> — on your computer or a server. This lets you use JavaScript to build backends, CLI tools, and anything that doesn’t need a browser.</p>
+            </div>
+            <div class="engine-intro__box">
+              <div class="engine-intro__icon engine-intro__icon--bulb">!</div>
+              <h4 class="engine-intro__box-title">Why does this matter?</h4>
+              <p class="engine-intro__box-body">Understanding the engine helps you write <strong>FASTER code</strong>. When you know V8 compiles 'hot' functions, you’ll write loops that V8 can optimize. Knowledge = better developer.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── PART 1: V8 Pipeline ── -->
+        <div class="v8-section" id="v8-section">
+          <h3 class="v8-title">Inside the V8 Engine</h3>
+          <p class="v8-subtitle">Every line of JS travels this exact path</p>
+
+          <div class="pipeline-wrapper" id="pipeline-wrapper">
+            <div class="pipeline" id="pipeline">
+
+              <!-- Step 1: Your Code -->
+              <div class="pipe-step" id="pipe-step-1" tabindex="0" data-icon="JS" data-info="This is the .js file you create and save to disk.">
+                <div class="pipe-box" style="background:rgba(0,212,255,0.08);border-color:#00D4FF">
+                  <span class="pipe-icon">JS</span>
+                  <h4 class="pipe-title" style="color:#00D4FF">Your Code</h4>
+                  <p class="pipe-sub">Raw text you write</p>
+                </div>
+                <span class="pipe-step-hint">Click to explore</span>
+              </div>
+
+              <!-- Arrow 1 -->
+              <div class="pipe-arrow" aria-hidden="true">
+                <div class="pipe-arrow__track"><div class="pipe-arrow__dot" style="animation-delay:0s"></div></div>
+                <span class="pipe-arrow__head">›</span>
+              </div>
+
+              <!-- Step 2: Tokenizer -->
+              <div class="pipe-step" id="pipe-step-2" tabindex="0" data-icon="{}" data-info="Tokenizing: 'let x = 5' becomes [keyword:let] [ident:x] [op:=] [num:5] [semi:;]">
+                <div class="pipe-box" style="background:rgba(255,184,108,0.08);border-color:#FFB86C">
+                  <span class="pipe-icon">{}</span>
+                  <h4 class="pipe-title" style="color:#FFB86C">Tokenizer</h4>
+                  <p class="pipe-sub">Splits into tokens</p>
+                  <div class="pipe-tokens">
+                    <span class="pipe-token">let</span>
+                    <span class="pipe-token">name</span>
+                    <span class="pipe-token">=</span>
+                    <span class="pipe-token">"JS"</span>
+                    <span class="pipe-token">;</span>
+                  </div>
+                </div>
+                <span class="pipe-step-hint">Click to explore</span>
+              </div>
+
+              <!-- Arrow 2 -->
+              <div class="pipe-arrow" aria-hidden="true">
+                <div class="pipe-arrow__track"><div class="pipe-arrow__dot" style="animation-delay:0.5s"></div></div>
+                <span class="pipe-arrow__head">›</span>
+              </div>
+
+              <!-- Step 3: Parser → AST -->
+              <div class="pipe-step" id="pipe-step-3" tabindex="0" data-icon="AST" data-info="AST = Abstract Syntax Tree. A hierarchical tree structure representing the logical meaning of your code.">
+                <div class="pipe-box" style="background:rgba(57,255,20,0.07);border-color:#39FF14">
+                  <span class="pipe-icon">AST</span>
+                  <h4 class="pipe-title" style="color:#39FF14">Parser → AST</h4>
+                  <p class="pipe-sub">Builds syntax tree</p>
+                </div>
+                <span class="pipe-step-hint">Click to explore</span>
+              </div>
+
+              <!-- Arrow 3 -->
+              <div class="pipe-arrow" aria-hidden="true">
+                <div class="pipe-arrow__track"><div class="pipe-arrow__dot" style="animation-delay:1.0s"></div></div>
+                <span class="pipe-arrow__head">›</span>
+              </div>
+
+              <!-- Step 4: Ignition -->
+              <div class="pipe-step" id="pipe-step-4" tabindex="0" data-icon="BC" data-info="Ignition reads the AST and produces bytecode — faster than re-parsing but not yet native machine code.">
+                <div class="pipe-box" style="background:rgba(189,147,249,0.08);border-color:#BD93F9">
+                  <span class="pipe-icon">BC</span>
+                  <h4 class="pipe-title" style="color:#BD93F9">Ignition</h4>
+                  <p class="pipe-sub">Converts to bytecode</p>
+                  <span class="pipe-badge" style="background:rgba(189,147,249,0.15);color:#BD93F9;border-color:rgba(189,147,249,0.3)">Interpreter</span>
+                </div>
+                <span class="pipe-step-hint">Click to explore</span>
+              </div>
+
+              <!-- Arrow 4 -->
+              <div class="pipe-arrow" aria-hidden="true">
+                <div class="pipe-arrow__track"><div class="pipe-arrow__dot" style="animation-delay:1.5s"></div></div>
+                <span class="pipe-arrow__head">›</span>
+              </div>
+
+              <!-- Step 5: TurboFan -->
+              <div class="pipe-step" id="pipe-step-5" tabindex="0" data-icon="JIT" data-info="TurboFan watches which code runs often ('hot code') and compiles it to blazing-fast native machine code.">
+                <div class="pipe-box" style="background:rgba(255,107,107,0.08);border-color:#FF6B6B">
+                  <span class="pipe-icon">JIT</span>
+                  <h4 class="pipe-title" style="color:#FF6B6B">TurboFan</h4>
+                  <p class="pipe-sub">Compiles hot code</p>
+                  <span class="pipe-badge" style="background:rgba(255,107,107,0.15);color:#FF6B6B;border-color:rgba(255,107,107,0.3)">JIT Compiler</span>
+                </div>
+                <span class="pipe-step-hint">Click to explore</span>
+              </div>
+
+              <!-- Arrow 5 -->
+              <div class="pipe-arrow" aria-hidden="true">
+                <div class="pipe-arrow__track"><div class="pipe-arrow__dot" style="animation-delay:2.0s"></div></div>
+                <span class="pipe-arrow__head">›</span>
+              </div>
+
+              <!-- Step 6: Machine Code -->
+              <div class="pipe-step" id="pipe-step-6" tabindex="0" data-icon="CPU" data-info="Binary instructions your CPU can execute directly — no more interpretation overhead. Blazing fast!">
+                <div class="pipe-box pipe-box--final" style="background:rgba(57,255,20,0.12);border-color:#39FF14;border-width:2px">
+                  <span class="pipe-icon">CPU</span>
+                  <h4 class="pipe-title" style="color:#39FF14">Machine Code</h4>
+                  <p class="pipe-sub">CPU executes</p>
+                </div>
+                <span class="pipe-step-hint">Click to explore</span>
+              </div>
+
+            </div><!-- /pipeline -->
+          </div><!-- /pipeline-wrapper -->
+
+          <!-- FIX 2: Click-to-expand detail panel — populated by JS -->
+          <div id="pipe-hover-panel" role="region" aria-live="polite" aria-label="Stage detail"></div>
+
+          <!-- Info panel — updates on step hover -->
+          <div class="pipe-info-panel" id="pipe-info-panel">
+            <span class="pipe-info-icon" id="pipe-info-icon" aria-hidden="true">i</span>
+            <p class="pipe-info-text" id="pipe-info-text">Click any step above to explore that stage in detail</p>
+          </div>
+        </div><!-- /v8-section -->
+
+        <!-- ── PART 2: JIT Explainer ── -->
+        <div class="jit-explainer" id="jit-explainer">
+          <h3 class="jit-title">What is JIT Compilation?</h3>
+
+          <p class="jit-slider-label">How many times has this function run?</p>
+          <div class="jit-slider-wrap">
+            <span class="jit-run-edge" aria-hidden="true">1</span>
+            <input type="range" min="1" max="1000" value="1"
+                   id="jit-slider" class="jit-slider"
+                   aria-label="Number of function runs" aria-valuemin="1" aria-valuemax="1000" aria-valuenow="1">
+            <span class="jit-run-edge" aria-hidden="true">1000</span>
+          </div>
+
+          <div class="jit-status" id="jit-status" role="status" aria-live="polite">
+            <span class="jit-status__icon" id="jit-status-icon" aria-hidden="true"></span>
+            <div class="jit-status__body">
+              <div class="jit-count-wrap">
+                <span class="jit-count" id="jit-count">1 run</span>
+                <span class="jit-status__badge jit-badge--cold" id="jit-status-badge">Cold Code — Using Interpreter</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="jit-bars">
+            <div class="jit-bar-wrap">
+              <span class="jit-bar-label">Interpreted Speed</span>
+              <div class="jit-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25">
+                <div class="jit-bar jit-bar--interp" id="jit-bar-interp" style="width:25%"></div>
+              </div>
+              <span class="jit-bar-val" id="jit-val-interp">25%</span>
+            </div>
+            <div class="jit-bar-wrap">
+              <span class="jit-bar-label">Compiled Speed</span>
+              <div class="jit-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="jit-bar jit-bar--compiled" id="jit-bar-compiled" style="width:0%"></div>
+              </div>
+              <span class="jit-bar-val" id="jit-val-compiled">0%</span>
+            </div>
+          </div>
+        </div><!-- /jit-explainer -->
+
+        <!-- ── PART 3: Browser vs Node ── -->
+        <div class="env-section" id="env-section">
+          <h3 class="env-title">Where Does JS Run?</h3>
+
+          <div class="env-grid">
+
+            <!-- Browser Card -->
+            <div class="env-card" id="env-browser" style="border-top:3px solid #00D4FF">
+              <div class="env-card__header">
+                <span class="env-card__icon env-card__icon--browser" aria-hidden="true">V8</span>
+                <h4 class="env-card__title">Browser (V8 Engine)</h4>
+              </div>
+              <ul class="env-list">
+                <li class="env-item env-item--yes">Manipulate web pages (DOM)</li>
+                <li class="env-item env-item--yes">Handle user clicks &amp; events</li>
+                <li class="env-item env-item--yes">Make API requests (fetch)</li>
+                <li class="env-item env-item--yes">Store data (localStorage)</li>
+                <li class="env-item env-item--no">Access file system</li>
+                <li class="env-item env-item--no">Create servers</li>
+                <li class="env-item env-item--no">Access OS directly</li>
+              </ul>
+              <div class="env-card__badge" style="color:#00D4FF;border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.05)">
+                Used by: Chrome, Edge, Opera
+              </div>
+            </div>
+
+            <!-- VS Badge -->
+            <div class="env-vs" aria-hidden="true">VS</div>
+
+            <!-- Node Card -->
+            <div class="env-card" id="env-node" style="border-top:3px solid #39FF14">
+              <div class="env-card__header">
+                <span class="env-card__icon env-card__icon--node" aria-hidden="true">JS</span>
+                <h4 class="env-card__title">Node.js (V8 + Extra Powers)</h4>
+              </div>
+              <ul class="env-list">
+                <li class="env-item env-item--yes">Run JS on servers</li>
+                <li class="env-item env-item--yes">Access file system</li>
+                <li class="env-item env-item--yes">Create web servers</li>
+                <li class="env-item env-item--yes">Connect to databases</li>
+                <li class="env-item env-item--no">Manipulate browser DOM</li>
+                <li class="env-item env-item--no">Access browser APIs</li>
+                <li class="env-item env-item--yes">npm ecosystem (2M+ packages)</li>
+              </ul>
+              <div class="env-card__badge" style="color:#39FF14;border-color:rgba(57,255,20,0.3);background:rgba(57,255,20,0.05)">
+                Used by: Netflix, NASA, LinkedIn
+              </div>
+            </div>
+
+          </div><!-- /env-grid -->
+        </div><!-- /env-section -->
+
+      </div><!-- /container -->
+
+      <!-- Pipeline hover panel (filled by JS) -->
+      <div class="pipe-hover-panel" id="pipe-hover-panel" style="display:none" role="complementary" aria-live="polite"></div>
+
+      <!-- Next Chapter button -->
+      <div class="next-chapter-wrap">
+        <a href="#datatypes" class="next-chapter-btn next-chapter-btn--purple" id="btn-next-datatypes">
+          Data Types &amp; Memory <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+
+    </section>
+
+    <!-- Data Types Section -->
+    <section id="datatypes" class="section" aria-labelledby="datatypes-title">
+      <div class="container">
+
+        <!-- ── Section Header ── -->
+        <div class="section-header" id="datatypes-header">
+          <span class="chapter-label" style="border-color:#BD93F9;color:#BD93F9;background:rgba(189,147,249,0.06)">Chapter 03</span>
+          <h2 class="section-title" id="datatypes-title">Data Types &amp; Memory</h2>
+          <p class="section-subtitle">What JavaScript stores,<br>where it stores it, and how it compares it</p>
+          <div class="section-divider" style="background:linear-gradient(to right,transparent,#BD93F9,transparent)" role="separator" aria-hidden="true"></div>
+        </div>
+        <!-- ══ PART 1: Type Explorer ══ -->
+        <div class="type-explorer" id="type-explorer">
+          <h3 class="sub-section-title">The 8 JavaScript Types</h3>
+          <p class="sub-section-subtitle">Click any type to explore it</p>
+
+          <!-- Primitive types row -->
+          <div class="type-group">
+            <div class="type-group__label">
+              <span class="type-group__pill" style="background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.3);color:#00D4FF">Primitive</span>
+              Primitive Types — Stored by <strong>VALUE</strong>
+            </div>
+            <div class="type-cards" id="primitive-cards">
+              <div class="type-card" data-type="string"    tabindex="0" role="button" aria-expanded="false" style="--card-color:#39FF14"><span class="type-card__icon icon-circle icon-green">S</span><span class="type-card__name">String</span><code class="type-card__example">"Hello World"</code><span class="type-card__mem">Stack</span></div>
+              <div class="type-card" data-type="number"    tabindex="0" role="button" aria-expanded="false" style="--card-color:#FFB86C"><span class="type-card__icon icon-circle icon-orange">N</span><span class="type-card__name">Number</span><code class="type-card__example">42, 3.14</code><span class="type-card__mem">Stack</span></div>
+              <div class="type-card" data-type="boolean"   tabindex="0" role="button" aria-expanded="false" style="--card-color:#00D4FF"><span class="type-card__icon icon-circle icon-blue">B</span><span class="type-card__name">Boolean</span><code class="type-card__example">true / false</code><span class="type-card__mem">Stack</span></div>
+              <div class="type-card" data-type="undefined" tabindex="0" role="button" aria-expanded="false" style="--card-color:#8B949E"><span class="type-card__icon icon-circle icon-gray">U</span><span class="type-card__name">Undefined</span><code class="type-card__example">let x;</code><span class="type-card__mem">Stack</span></div>
+              <div class="type-card" data-type="null"      tabindex="0" role="button" aria-expanded="false" style="--card-color:#FF6B6B"><span class="type-card__icon icon-circle icon-red">∅</span><span class="type-card__name">Null</span><code class="type-card__example">let x = null</code><span class="type-card__mem">Stack</span></div>
+              <div class="type-card" data-type="symbol"    tabindex="0" role="button" aria-expanded="false" style="--card-color:#BD93F9"><span class="type-card__icon icon-circle icon-purple">Sy</span><span class="type-card__name">Symbol</span><code class="type-card__example">Symbol('id')</code><span class="type-card__mem">Stack</span></div>
+              <div class="type-card" data-type="bigint"    tabindex="0" role="button" aria-expanded="false" style="--card-color:#FFB86C"><span class="type-card__icon icon-circle icon-orange">BI</span><span class="type-card__name">BigInt</span><code class="type-card__example">9007…991n</code><span class="type-card__mem">Stack</span></div>
+            </div>
+          </div>
+
+          <!-- Non-primitive types row -->
+          <div class="type-group" style="margin-top:28px">
+            <div class="type-group__label">
+              <span class="type-group__pill" style="background:rgba(255,107,107,0.08);border-color:rgba(255,107,107,0.3);color:#FF6B6B">Reference</span>
+              Non-Primitive — Stored by <strong>REFERENCE</strong>
+            </div>
+            <div class="type-cards" id="nonprimitive-cards">
+              <div class="type-card" data-type="object"   tabindex="0" role="button" aria-expanded="false" style="--card-color:#FF6B6B"><span class="type-card__icon icon-circle icon-red">O</span><span class="type-card__name">Object</span><code class="type-card__example">{ name: "JS" }</code><span class="type-card__mem">Heap</span></div>
+              <div class="type-card" data-type="array"    tabindex="0" role="button" aria-expanded="false" style="--card-color:#39FF14"><span class="type-card__icon icon-circle icon-green">[ ]</span><span class="type-card__name">Array</span><code class="type-card__example">[1, 2, 3]</code><span class="type-card__mem">Heap</span></div>
+              <div class="type-card" data-type="function" tabindex="0" role="button" aria-expanded="false" style="--card-color:#BD93F9"><span class="type-card__icon icon-circle icon-purple">fn</span><span class="type-card__name">Function</span><code class="type-card__example">function() {}</code><span class="type-card__mem">Heap</span></div>
+            </div>
+          </div>
+
+          <!-- Detail panel — populated by JS on card click -->
+          <div class="type-detail" id="type-detail" aria-live="polite" aria-atomic="true"></div>
+        </div><!-- /type-explorer -->
+
+        <!-- ══ PART 2: Memory Visualizer ══ -->
+        <div class="memory-arena" id="memory-arena">
+          <h3 class="sub-section-title">Memory: Stack vs Heap</h3>
+          <p class="sub-section-subtitle">Where does JavaScript actually store your data?</p>
+
+          <div class="memory-presets">
+            <button class="mem-preset-btn is-active" data-example="primitives">Example 1: Primitives</button>
+            <button class="mem-preset-btn" data-example="objects">Example 2: Objects</button>
+            <button class="mem-preset-btn" data-example="mixed">Example 3: Mixed</button>
+          </div>
+
+          <div class="mem-code-preview">
+            <div class="mem-code-bar">
+              <div class="mem-dots"><span class="dot dot--red"></span><span class="dot dot--yellow"></span><span class="dot dot--green"></span></div>
+              <span class="mem-code-label">example.js</span>
+            </div>
+            <pre class="mem-code-body"><code id="mem-code-text">let age = 25;
+let name = "Alice";
+let isStudent = true;</code></pre>
+          </div>
+
+          <div class="memory-panels">
+            <div class="mem-panel mem-panel--stack">
+              <div class="mem-panel__header">
+                <h4 class="mem-panel__title" style="color:#00D4FF">Stack Memory</h4>
+                <p class="mem-panel__sub">Fast • Fixed size • Auto-cleaned</p>
+              </div>
+              <div class="mem-panel__body" id="stack-items"></div>
+            </div>
+            <div class="mem-panel mem-panel--heap">
+              <div class="mem-panel__header">
+                <h4 class="mem-panel__title" style="color:#39FF14">Heap Memory</h4>
+                <p class="mem-panel__sub">Flexible • Large • Garbage collected</p>
+              </div>
+              <div class="mem-panel__body" id="heap-items"></div>
+            </div>
+          </div>
+
+          <div class="mem-note" id="mem-note"></div>
+
+          <div class="mem-gotcha">
+            <div class="mem-gotcha__icon warn-badge-lg">!</div>
+            <div class="mem-gotcha__content">
+              <p class="mem-gotcha__heading">Common Beginner Mistake</p>
+              <p class="mem-gotcha__text">When you copy an object, you copy the <strong>REFERENCE</strong>, not the data. Both variables point to the <strong>SAME object</strong> in Heap!</p>
+              <pre class="mem-gotcha__code">let a = { x: 1 };
+let b = a;       // copies reference!
+b.x = 999;
+console.log(a.x) // 999 ← both changed!</pre>
+            </div>
+          </div>
+        </div><!-- /memory-arena -->
+
+        <!-- ══ PART 3: Battle Arena ══ -->
+        <div class="battle-arena" id="battle-arena">
+          <h3 class="sub-section-title">== vs === Battle Arena</h3>
+          <p class="sub-section-subtitle">The most confusing part of JavaScript — visualized</p>
+
+          <div class="battle-inputs">
+            <input type="text" id="battle-left"  class="battle-input" placeholder="Left value (e.g. 0)"      value="0"     aria-label="Left comparison value"  autocomplete="off" spellcheck="false">
+            <div class="battle-vs-badge" aria-hidden="true">VS</div>
+            <input type="text" id="battle-right" class="battle-input" placeholder="Right value (e.g. false)" value="false" aria-label="Right comparison value" autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="battle-results">
+            <div class="battle-rc" id="battle-loose">
+              <div class="battle-rc__header"><h4 class="battle-rc__op">== Loose Equality</h4><p class="battle-rc__sub">Converts types before comparing</p></div>
+              <div class="battle-rc__result battle-rc__result--true" id="loose-result">TRUE</div>
+              <div class="battle-rc__type-info" id="loose-type-info"></div>
+            </div>
+            <div class="battle-rc" id="battle-strict">
+              <div class="battle-rc__header"><h4 class="battle-rc__op">=== Strict Equality</h4><p class="battle-rc__sub">No type conversion — exact match only</p></div>
+              <div class="battle-rc__result battle-rc__result--false" id="strict-result">FALSE</div>
+              <div class="battle-rc__type-info" id="strict-type-info"></div>
+            </div>
+          </div>
+
+          <div class="coercion-chain-panel" id="coercion-chain-panel">
+            <h4 class="coercion-chain-title">How == Compares These Values</h4>
+            <div class="coercion-steps" id="coercion-steps"></div>
+          </div>
+
+          <div class="battle-gotchas-section">
+            <h4 class="battle-gotchas-title">Famous JavaScript Gotchas</h4>
+            <div class="battle-presets-grid">
+              <div class="battle-preset battle-preset--gotcha" data-left="0"    data-right="false"     tabindex="0" role="button"><span class="bp-expr"><code>0 == false</code></span><span class="bp-arrow">→</span><span class="bp-result bp-result--true">TRUE <span class="bp-gotcha-badge">Gotcha</span></span></div>
+              <div class="battle-preset"                       data-left="0"    data-right="false"     tabindex="0" role="button"><span class="bp-expr"><code>0 === false</code></span><span class="bp-arrow">→</span><span class="bp-result bp-result--false">FALSE <span class="bp-ok-badge">OK</span></span></div>
+              <div class="battle-preset battle-preset--gotcha" data-left='""'   data-right="false"     tabindex="0" role="button"><span class="bp-expr"><code>"" == false</code></span><span class="bp-arrow">→</span><span class="bp-result bp-result--true">TRUE <span class="bp-gotcha-badge">Gotcha</span></span></div>
+              <div class="battle-preset battle-preset--gotcha" data-left="null" data-right="undefined" tabindex="0" role="button"><span class="bp-expr"><code>null == undefined</code></span><span class="bp-arrow">→</span><span class="bp-result bp-result--true">TRUE <span class="bp-gotcha-badge">Gotcha</span></span></div>
+              <div class="battle-preset battle-preset--gotcha" data-left="[]"   data-right="false"     tabindex="0" role="button"><span class="bp-expr"><code>[] == false</code></span><span class="bp-arrow">→</span><span class="bp-result bp-result--true">TRUE <span class="bp-gotcha-badge">Gotcha</span></span></div>
+              <div class="battle-preset battle-preset--gotcha" data-left="NaN"  data-right="NaN"       tabindex="0" role="button"><span class="bp-expr"><code>NaN === NaN</code></span><span class="bp-arrow">→</span><span class="bp-result bp-result--false">FALSE <span class="bp-gotcha-badge">Gotcha</span></span></div>
+              <div class="battle-preset battle-preset--gotcha" data-left='"1"'  data-right="1"         tabindex="0" role="button"><span class="bp-expr"><code>"1" == 1</code></span><span class="bp-arrow">→</span><span class="bp-result bp-result--true">TRUE <span class="bp-gotcha-badge">Gotcha</span></span></div>
+              <div class="battle-preset"                       data-left="null" data-right="undefined" tabindex="0" role="button"><span class="bp-expr"><code>null === undefined</code></span><span class="bp-arrow">→</span><span class="bp-result bp-result--false">FALSE <span class="bp-ok-badge">OK</span></span></div>
+            </div>
+          </div>
+
+          <!-- typeof table -->
+          <div class="typeof-section">
+            <h4 class="typeof-title">typeof Quick Reference</h4>
+            <div class="typeof-table-wrap">
+              <table class="typeof-table" aria-label="typeof results reference">
+                <thead><tr><th>Expression</th><th>Result</th><th>Surprise?</th></tr></thead>
+                <tbody>
+                  <tr><td><code>typeof "hi"</code></td><td><code class="tv">"string"</code></td><td class="tn">—</td></tr>
+                  <tr><td><code>typeof 42</code></td><td><code class="tv">"number"</code></td><td class="tn">—</td></tr>
+                  <tr><td><code>typeof true</code></td><td><code class="tv">"boolean"</code></td><td class="tn">—</td></tr>
+                  <tr><td><code>typeof undefined</code></td><td><code class="tv">"undefined"</code></td><td class="tn">—</td></tr>
+                  <tr class="tr-surprise"><td><code>typeof null</code></td><td><code class="tv">"object"</code></td><td class="ts">! Bug since 1995!</td></tr>
+                  <tr class="tr-surprise"><td><code>typeof []</code></td><td><code class="tv">"object"</code></td><td class="ts">! Use Array.isArray()</td></tr>
+                  <tr><td><code>typeof {}</code></td><td><code class="tv">"object"</code></td><td class="tn">—</td></tr>
+                  <tr><td><code>typeof function(){}</code></td><td><code class="tv">"function"</code></td><td class="tspecial">→ Special case</td></tr>
+                  <tr><td><code>typeof Symbol()</code></td><td><code class="tv">"symbol"</code></td><td class="tn">—</td></tr>
+                  <tr><td><code>typeof 42n</code></td><td><code class="tv">"bigint"</code></td><td class="tn">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div><!-- /battle-arena -->
+
+      </div><!-- /container -->
+
+      <!-- Next Chapter button -->
+      <div class="next-chapter-wrap">
+        <a href="#operators" class="next-chapter-btn next-chapter-btn--orange" id="btn-next-operators">
+          Operators &amp; Methods <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+
+    </section>
+
+    <!-- Operators Section -->
+    <section id="operators" class="section" aria-labelledby="operators-title">
+      <div class="container">
+
+        <!-- ── Section Header ── -->
+        <div class="section-header" id="operators-header">
+          <span class="chapter-label" style="border-color:#FFB86C;color:#FFB86C;background:rgba(255,184,108,0.06)">Chapter 04</span>
+          <h2 class="section-title" id="operators-title">Operators &amp; Methods</h2>
+          <p class="section-subtitle">What happens under the hood<br>when JavaScript does math</p>
+          <div class="section-divider" style="background:linear-gradient(to right,transparent,#FFB86C,transparent)" role="separator" aria-hidden="true"></div>
+        </div>
+
+        <!-- ══ PART 1: Arithmetic Visualizer ══ -->
+        <div class="arith-section" id="arith-section">
+          <h3 class="sub-section-title">Arithmetic Under the Hood</h3>
+
+          <!-- Inputs + Operator -->
+          <div class="arith-controls">
+            <input type="text" id="arith-left"  class="arith-num-input" value="10" placeholder="10"  aria-label="Left operand"  autocomplete="off" inputmode="decimal">
+            <div class="arith-ops" id="arith-ops" role="group" aria-label="Operator">
+              <button class="arith-op is-active" data-op="+">+</button>
+              <button class="arith-op"           data-op="-" >−</button>
+              <button class="arith-op"           data-op="*" >×</button>
+              <button class="arith-op"           data-op="/" >÷</button>
+              <button class="arith-op"           data-op="%" >%</button>
+              <button class="arith-op"           data-op="**">**</button>
+            </div>
+            <input type="text" id="arith-right" class="arith-num-input" value="3"  placeholder="3"   aria-label="Right operand" autocomplete="off" inputmode="decimal">
+          </div>
+
+          <!-- Result display -->
+          <div class="arith-result-box" id="arith-result-box" aria-live="polite">
+            <span class="arith-result-expr" id="arith-result-expr">10 + 3 =</span>
+            <span class="arith-result-val"  id="arith-result-val" >13</span>
+          </div>
+
+          <!-- Special case panels (populated by JS) -->
+          <div class="arith-special" id="arith-special"></div>
+
+          <!-- Step-by-step explanation -->
+          <div class="arith-steps-wrap" id="arith-steps-wrap">
+            <h4 class="arith-steps-title">How JS Handles This</h4>
+            <div class="arith-steps" id="arith-steps"></div>
+          </div>
+
+          <!-- Type coercion trap for + -->
+          <div class="arith-coercion-wrap" id="arith-coercion-wrap" style="display:none">
+            <h4 class="arith-coercion-title">Type Coercion Trap: The + Operator</h4>
+            <div class="arith-coercion-rows" id="arith-coercion-rows">
+              <div class="arith-coerce-row">"1" + 2 = <span class="arith-coerce-val">"12"</span> <span class="arith-coerce-tag">string!</span></div>
+              <div class="arith-coerce-row">1 + "2" = <span class="arith-coerce-val">"12"</span> <span class="arith-coerce-tag">string!</span></div>
+              <div class="arith-coerce-row">1 + 2 + "3" = <span class="arith-coerce-val">"33"</span> <span class="arith-coerce-tag">left-to-right!</span></div>
+              <div class="arith-coerce-row">"3" + 1 + 2 = <span class="arith-coerce-val">"312"</span> <span class="arith-coerce-tag">string wins!</span></div>
+            </div>
+          </div>
+        </div><!-- /arith-section -->
+
+        <!-- ══ PART 2: Bitwise Lab ══ -->
+        <div class="bitwise-section" id="bitwise-section">
+          <h3 class="sub-section-title">Bitwise Operators — See the Bits Flip!</h3>
+          <p class="sub-section-subtitle">The operations that work directly on binary — rarely taught, rarely understood</p>
+
+          <!-- Inputs A and B -->
+          <div class="bit-inputs">
+            <div class="bit-input-group">
+              <label class="bit-label">Number A</label>
+              <input type="number" id="bit-a" class="bit-num" value="5" min="-128" max="127" aria-label="Number A">
+            </div>
+            <div class="bit-vs" aria-hidden="true">&#9776;</div>
+            <div class="bit-input-group">
+              <label class="bit-label">Number B</label>
+              <input type="number" id="bit-b" class="bit-num" value="3" min="-128" max="127" aria-label="Number B">
+            </div>
+          </div>
+
+          <!-- Binary displays -->
+          <div class="bit-visual" id="bit-visual">
+            <div class="bit-row">
+              <span class="bit-row-label">A =</span>
+              <div class="bit-boxes" id="bit-boxes-a" aria-label="Binary representation of A"></div>
+              <span class="bit-dec" id="bit-dec-a">5</span>
+            </div>
+            <div class="bit-row">
+              <span class="bit-row-label">B =</span>
+              <div class="bit-boxes" id="bit-boxes-b" aria-label="Binary representation of B"></div>
+              <span class="bit-dec" id="bit-dec-b">3</span>
+            </div>
+          </div>
+
+          <!-- Operator buttons -->
+          <div class="bit-ops" id="bit-ops" role="group" aria-label="Bitwise operator">
+            <button class="bit-op is-active" data-bop="and">AND &amp;</button>
+            <button class="bit-op"           data-bop="or" >OR |</button>
+            <button class="bit-op"           data-bop="xor">XOR ^</button>
+            <button class="bit-op"           data-bop="not">NOT ~</button>
+            <button class="bit-op"           data-bop="shl">LEFT &lt;&lt;</button>
+            <button class="bit-op"           data-bop="shr">RIGHT &gt;&gt;</button>
+          </div>
+
+          <!-- Result binary + decimal -->
+          <div class="bit-result-wrap" id="bit-result-wrap">
+            <div class="bit-row bit-row--result">
+              <span class="bit-row-label" id="bit-result-label">&amp; =</span>
+              <div class="bit-boxes" id="bit-boxes-r" aria-label="Binary result"></div>
+              <span class="bit-dec bit-dec--result" id="bit-dec-r">1</span>
+            </div>
+          </div>
+
+          <!-- Big result card -->
+          <div class="arith-result-box bit-result-box" id="bit-result-box" aria-live="polite">
+            <span class="arith-result-expr" id="bit-result-expr">5 &amp; 3 =</span>
+            <span class="arith-result-val"  id="bit-result-val" style="color:#39FF14">1</span>
+          </div>
+
+          <!-- Operator explanation card -->
+          <div class="bit-explain" id="bit-explain"></div>
+
+          <!-- Real-world use cases -->
+          <div class="bit-usecases">
+            <div class="bit-usecase-title">Real-World Bit Tricks</div>
+            <div class="bit-usecase-list">
+              <div class="bit-usecase-item"><code>n &amp; 1 === 0</code><span>→ Check if number is even</span></div>
+              <div class="bit-usecase-item"><code>n &lt;&lt; 1</code><span>→ Double a number (fast!)</span></div>
+              <div class="bit-usecase-item"><code>a^=b; b^=a; a^=b</code><span>→ Swap two variables without temp</span></div>
+            </div>
+          </div>
+        </div><!-- /bitwise-section -->
+
+        <!-- ══ PART 3: Array & String Methods ══ -->
+        <div class="methods-section" id="methods-section">
+          <h3 class="sub-section-title">How JS Methods Work Internally</h3>
+
+          <!-- Tabs -->
+          <div class="methods-tabs" role="tablist">
+            <button class="methods-tab is-active" data-tab="array"  role="tab" aria-selected="true"  id="tab-array" >Array Methods</button>
+            <button class="methods-tab"           data-tab="string" role="tab" aria-selected="false" id="tab-string">String Methods</button>
+          </div>
+
+          <!-- ── Array Tab ── -->
+          <div class="methods-panel is-active" id="panel-array" role="tabpanel" aria-labelledby="tab-array">
+            <div class="methods-input-wrap">
+              <label class="methods-input-label" for="arr-input">Array values (comma-separated):</label>
+              <input type="text" id="arr-input" class="methods-text-input" value="3, 1, 4, 1, 5, 9, 2, 6" autocomplete="off">
+            </div>
+
+            <div class="arr-display" id="arr-display" aria-label="Array elements"></div>
+
+            <div class="methods-btns" role="group" aria-label="Array method">
+              <button class="method-btn is-active" data-method="map"     >.map()</button>
+              <button class="method-btn"           data-method="filter"  >.filter()</button>
+              <button class="method-btn"           data-method="sort"    >.sort()</button>
+              <button class="method-btn"           data-method="reduce"  >.reduce()</button>
+              <button class="method-btn"           data-method="find"    >.find()</button>
+              <button class="method-btn"           data-method="includes">.includes()</button>
+              <button class="method-btn"           data-method="length"  >.length</button>
+              <button class="method-btn"           data-method="push"    >.push()</button>
+            </div>
+
+            <div class="method-demo" id="arr-demo" aria-live="polite"></div>
+          </div><!-- /panel-array -->
+
+          <!-- ── String Tab ── -->
+          <div class="methods-panel" id="panel-string" role="tabpanel" aria-labelledby="tab-string" hidden>
+            <div class="methods-input-wrap">
+              <label class="methods-input-label" for="str-input">String value:</label>
+              <input type="text" id="str-input" class="methods-text-input" value="Hello, JavaScript!" autocomplete="off">
+            </div>
+
+            <div class="str-display" id="str-display" aria-label="String characters"></div>
+
+            <div class="methods-btns" role="group" aria-label="String method">
+              <button class="method-btn is-active" data-method="upper"     >.toUpperCase()</button>
+              <button class="method-btn"           data-method="split"     >.split()</button>
+              <button class="method-btn"           data-method="replace"   >.replace()</button>
+              <button class="method-btn"           data-method="includes"  >.includes()</button>
+              <button class="method-btn"           data-method="str-length">.length()</button>
+              <button class="method-btn"           data-method="trim"      >.trim()</button>
+              <button class="method-btn"           data-method="indexof"   >.indexOf()</button>
+            </div>
+
+            <!-- Search input for includes / indexOf -->
+            <div class="str-search-wrap" id="str-search-wrap" style="display:none">
+              <input type="text" id="str-search" class="str-search-input" placeholder='Search term (e.g. "Java")' value="Java" autocomplete="off">
+            </div>
+
+            <div class="method-demo" id="str-demo" aria-live="polite"></div>
+          </div><!-- /panel-string -->
+
+        </div><!-- /methods-section -->
+
+      </div><!-- /container -->
+    </section>
+
+    <!-- The Lab Section -->
+    <section id="lab" class="section section--lab" aria-labelledby="lab-title">
+      <div class="container">
+
+        <!-- Section Header -->
+        <div class="section-header" id="lab-header">
+          <span class="chapter-label" style="border-color:#39FF14;color:#39FF14;background:rgba(57,255,20,0.06)">Interactive</span>
+          <h2 class="section-title lab-title" id="lab-title">The Lab</h2>
+          <p class="section-subtitle" style="font-size:20px">Type JavaScript. Watch it think.</p>
+          <div class="section-divider" style="background:linear-gradient(to right,transparent,#39FF14,transparent)" role="separator" aria-hidden="true"></div>
+        </div>
+
+        <!-- Lab Beginner Panel -->
+        <div class="lab-intro" id="lab-intro" role="note">
+          <div class="lab-intro__header">
+            <p class="lab-intro__heading">New here? Here&rsquo;s what you&rsquo;re looking at</p>
+            <button class="lab-intro__close" id="lab-intro-close" aria-label="Dismiss intro">Got it &check;</button>
+          </div>
+          <div class="lab-intro__grid">
+            <div class="lab-intro__card" style="border-top-color:#00D4FF">
+              <div class="lab-intro__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18M3 15h18"/></svg></div>
+              <h4 style="color:#00D4FF">Call Stack</h4>
+              <p>Tracks <strong>which functions are currently running</strong>. Works like a stack of plates &mdash; last in, first out. When you call a function it gets pushed. When it finishes it gets popped.</p>
+              <p class="lab-intro__example">Try the Closures example &rarr;</p>
+            </div>
+            <div class="lab-intro__card" style="border-top-color:#39FF14">
+              <div class="lab-intro__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#39FF14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+              <h4 style="color:#39FF14">Memory</h4>
+              <p>Shows every variable your code creates. The <strong>Stack</strong> column holds simple values directly. The <strong>Heap</strong> column holds objects &mdash; Stack stores a reference (address) pointing to them.</p>
+              <p class="lab-intro__example">Try the Objects example &rarr;</p>
+            </div>
+            <div class="lab-intro__card" style="border-top-color:#BD93F9">
+              <div class="lab-intro__icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#BD93F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>
+              <h4 style="color:#BD93F9">Console</h4>
+              <p>Shows all output from <code>console.log()</code>. This is how JavaScript prints results. Errors appear here in red. Think of it as JS talking back to you.</p>
+              <p class="lab-intro__example">Try Hello World &rarr;</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-column Lab Layout -->
+        <div class="lab-grid">
+
+          <!-- ── LEFT: Code Editor ── -->
+          <div class="lab-editor-col">
+
+            <!-- VS Code title bar -->
+            <div class="editor-titlebar">
+              <div class="editor-tab">
+                <span class="dot dot--green"></span>
+                <span class="editor-tab-name">script.js</span>
+              </div>
+              <div class="editor-actions">
+                <button class="copy-btn" id="copy-btn" aria-label="Copy code">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span id="copy-btn-label">Copy</span>
+                </button>
+                <div class="run-btn-wrap">
+                  <button class="run-btn" id="run-btn" aria-label="Run code">&#9654; Run Code</button>
+                  <span class="kbd-hint">Ctrl+Enter</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Editor with line numbers -->
+            <div class="editor-body">
+              <div class="editor-gutter" id="editor-gutter" aria-hidden="true">1</div>
+              <textarea
+                class="editor-textarea"
+                id="editor-textarea"
+                spellcheck="false"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                aria-label="JavaScript code editor"
+                aria-multiline="true"
+              >// Try editing this code!
+// Press Ctrl+Enter or click Run Code
+
+function greet(name) {
+  let message = "Hello, " + name + "!";
+  return message;
+}
+
+let user = "JavaScript";
+let result = greet(user);
+console.log(result);</textarea>
+            </div>
+
+            <!-- Error banner -->
+            <div class="run-error" id="run-error" style="display:none">
+              <span>❌</span>
+              <span id="run-error-msg">Oops! JavaScript found an error. Check the console for details.</span>
+            </div>
+
+            <!-- Example buttons -->
+            <div class="example-presets">
+              <span class="example-presets-label">Try an example:</span>
+              <div class="example-btns">
+                <button class="example-btn" data-example="hello"     >Hello World</button>
+                <button class="example-btn" data-example="coerce"    >Type Coercion</button>
+                <button class="example-btn" data-example="objects"   >Objects</button>
+                <button class="example-btn" data-example="closures"  >Closures</button>
+                <button class="example-btn" data-example="hoisting"  >Hoisting</button>
+                <button class="example-btn" data-example="bitwise"   >Bitwise</button>
+              </div>
+            </div>
+          </div><!-- /lab-editor-col -->
+
+          <!-- ── RIGHT: Visualization Panels ── -->
+          <div class="lab-panels-col">
+
+            <!-- Call Stack Panel -->
+            <div class="lab-panel" id="panel-callstack">
+              <div class="lab-panel__header">
+                <span class="lab-panel__title">Call Stack</span>
+                <span class="live-pill live-pill--blue" id="cs-pill">LIVE</span>
+              </div>
+              <div class="lab-panel__body" id="callstack-body">
+                <div class="stack-frame stack-frame--global">(anonymous) — Global Execution Context</div>
+              </div>
+            </div>
+
+            <!-- Memory Panel -->
+            <div class="lab-panel" id="panel-memory" style="border-color:#39FF14">
+              <div class="lab-panel__header">
+                <span class="lab-panel__title">Memory</span>
+                <span class="live-pill live-pill--green" id="mem-pill">LIVE</span>
+              </div>
+              <div class="memory-cols-header">
+                <span>Stack</span><span>Heap</span>
+              </div>
+              <div class="lab-panel__body memory-layout" id="memory-body">
+                <div class="mem-stack-side" id="mem-stack-side"></div>
+                <div class="mem-heap-side"  id="mem-heap-side"></div>
+              </div>
+            </div>
+
+            <!-- Console Panel -->
+            <div class="lab-panel" id="panel-console">
+              <div class="lab-panel__header">
+                <span class="lab-panel__title">Console</span>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <span class="live-pill live-pill--green" id="console-pill">READY</span>
+                  <button class="console-clear-btn" id="console-clear" aria-label="Clear console">Clear</button>
+                </div>
+              </div>
+              <div class="lab-panel__body" id="console-body"></div>
+            </div>
+
+          </div><!-- /lab-panels-col -->
+        </div><!-- /lab-grid -->
+
+        <!-- Did You Know Tips -->
+        <div class="tips-box" id="tips-box">
+          <div class="tips-icon-wrap" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFB86C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21h6M12 3a6 6 0 0 1 6 6c0 2.22-1.21 4.16-3 5.2V17a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2.8C7.21 13.16 6 11.22 6 9a6 6 0 0 1 6-6z"/></svg></div>
+          <div class="tips-content">
+            <p class="tips-label">Did You Know?</p>
+            <p class="tips-text" id="tips-text">Every JavaScript program starts with a Global Execution Context on the Call Stack</p>
+            <div class="tips-dots" id="tips-dots" role="tablist"></div>
+          </div>
+        </div>
+
+      </div><!-- /container -->
+    </section>
+
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer" id="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-grid">
+
+        <!-- Left: Brand + Social -->
+        <div class="footer-brand">
+          <a href="#hero" class="footer-logo" aria-label="JSX-Ray home">&#x26A1; JSX-Ray</a>
+          <p class="footer-tagline">See Inside JavaScript</p>
+          <p class="footer-desc">A visual JavaScript learning platform for beginners who want to truly understand how JS works under the hood.</p>
+          <div class="footer-socials">
+            <a href="https://www.linkedin.com/in/sahilghorpade/" target="_blank" rel="noopener" class="footer-social-btn footer-social-btn--linkedin" aria-label="LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+            <a href="https://github.com/Sahil-Ghorpade" target="_blank" rel="noopener" class="footer-social-btn footer-social-btn--github" aria-label="GitHub">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            </a>
+            <a href="https://x.com/SahilGh38489411" target="_blank" rel="noopener" class="footer-social-btn footer-social-btn--twitter" aria-label="X / Twitter">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.632L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="https://leetcode.com/u/Nhdui1uvFI/" target="_blank" rel="noopener" class="footer-social-btn footer-social-btn--leetcode" aria-label="LeetCode">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Center: Site Map -->
+        <div class="footer-sitemap">
+          <p class="footer-col-title">SITE MAP</p>
+          <ul class="footer-links" role="list">
+            <li><a href="#history"   class="footer-link">History</a></li>
+            <li><a href="#engine"    class="footer-link">Engine</a></li>
+            <li><a href="#datatypes" class="footer-link">Data Types</a></li>
+            <li><a href="#operators" class="footer-link">Operators</a></li>
+            <li><a href="#lab"       class="footer-link">The Lab</a></li>
+          </ul>
+        </div>
+
+        <!-- Right: Tech Stack -->
+        <div class="footer-right-cols">
+          <div class="footer-techstack">
+            <p class="footer-col-title">TECH STACK</p>
+            <ul class="footer-tech-list" role="list">
+              <li>HTML5</li>
+              <li>CSS3</li>
+              <li>Vanilla JavaScript</li>
+              <li>GSAP Animation</li>
+            </ul>
+            <p class="footer-no-framework">No frameworks. Just code.</p>
+          </div>
+        </div>
+
+      </div><!-- /footer-grid -->
+    </div><!-- /footer-inner -->
+
+    <div class="footer-divider" role="separator"></div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 JSX-Ray &nbsp;&middot;&nbsp; Built by Sahil Ghorpade</span>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/chapters.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
